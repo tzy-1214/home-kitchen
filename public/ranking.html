@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>排行榜 · 灶台边</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="rank">
+  <div id="topbar-slot"></div>
+
+  <main class="wrap rank-page">
+    <div class="page-head" style="padding-top:0">
+      <h1>排行榜</h1>
+      <p>数据来自真实的评分、点赞和收藏，每小时都在变。</p>
+    </div>
+
+    <div class="rank-tabs" id="rankTabs">
+      <button class="chip active" data-type="rating">★ 评分榜</button>
+      <button class="chip" data-type="likes">♥ 点赞榜</button>
+      <button class="chip" data-type="favorites">🔖 收藏榜</button>
+    </div>
+
+    <div class="rank-list" id="rankList">
+      <div class="skeleton" style="height:96px"></div>
+      <div class="skeleton" style="height:96px"></div>
+      <div class="skeleton" style="height:96px"></div>
+    </div>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/ranking.js"></script>
+</body>
+</html>
