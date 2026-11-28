@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人主页 · 灶台边</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="">
+  <div id="topbar-slot"></div>
+
+  <main class="wrap" style="padding-bottom:70px">
+    <div id="profileHead">
+      <div class="skeleton" style="height:260px;border-radius:24px;margin-top:26px"></div>
+    </div>
+
+    <div class="tabs" id="tabs" style="display:none">
+      <button class="tab active" data-tab="published">菜谱 <span class="num" id="tabRecipeNum"></span></button>
+      <button class="tab" data-tab="favorites">收藏 <span class="num" id="tabFavNum"></span></button>
+    </div>
+
+    <div class="recipe-grid" id="content" style="padding-top:22px"></div>
+  </main>
+
+  <div class="modal-mask" id="modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">列表</h3>
+        <button class="icon-btn" id="modalClose" style="width:32px;height:32px;font-size:14px">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="footer-slot"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>

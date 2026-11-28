@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 灶台边</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body data-page="login" data-nav="">
+  <div id="topbar-slot"></div>
+
+  <div class="auth-page">
+    <div class="auth-visual">
+      <div class="big">好好吃饭<br>是最朴素的浪漫</div>
+      <p>把做过的菜记下来，把火候和心得留给下一次。这里没有米其林，只有认真生活的普通人。</p>
+      <div class="quote">灶台边 · HOME KITCHEN　｜　一口锅，一日三餐</div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-box">
+        <h1>欢迎回来</h1>
+        <p class="sub">登录后可以发布菜谱、收藏和评论</p>
+
+        <form id="authForm">
+          <div class="field">
+            <label for="username">用户名</label>
+            <input class="input" id="username" name="username" autocomplete="username" placeholder="输入用户名" required>
+          </div>
+          <div class="field">
+            <label for="password">密码</label>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="输入密码" required>
+          </div>
+          <div id="formMsg" class="tiny" style="color:var(--accent);min-height:20px"></div>
+          <button class="btn btn-primary btn-block" type="submit" id="submitBtn">登录</button>
+        </form>
+
+        <div class="auth-switch">还没有账号？<a href="/register.html">注册一个</a></div>
+
+        <div class="demo-accounts">
+          <b>演示账号</b><br>
+          管理员：admin / admin123（可进审核后台）<br>
+          普通用户：xiaoyu / 123456
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-slot"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
