@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灶台边 · 美食菜谱分享社区 · 项目讲解</title>
+<style>
+  :root{
+    --bg:#17120f;
+    --bg2:#201813;
+    --card:#251c17;
+    --line:#3a2c23;
+    --text:#f5ece2;
+    --muted:#a08e80;
+    --accent:#f0724a;
+    --gold:#e0ab52;
+    --green:#8dbf95;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun",Georgia,serif;
+    --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --mono:"JetBrains Mono","Cascadia Code",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  .progress{
+    position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--gold));
+    z-index:50;transition:width .3s ease;
+  }
+  .pager{
+    position:fixed;right:26px;bottom:22px;z-index:50;font-size:12px;letter-spacing:2px;
+    color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .pager b{color:var(--accent);font-size:16px}
+  .hint{
+    position:fixed;left:26px;bottom:22px;z-index:50;font-size:11px;color:#6f5f53;letter-spacing:1px;
+  }
+  .slide{
+    width:100%;min-height:100vh;padding:64px 84px 70px;display:flex;flex-direction:column;
+    justify-content:center;position:relative;page-break-after:always;break-after:page;overflow:hidden;
+  }
+  .slide::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(900px 500px at 88% -10%,rgba(240,114,74,.13),transparent 70%),
+      radial-gradient(700px 420px at 0% 100%,rgba(224,171,82,.08),transparent 70%);
+  }
+  .slide > *{position:relative;z-index:1}
+  .eyebrow{
+    font-size:11px;letter-spacing:5px;color:var(--accent);text-transform:uppercase;margin-bottom:14px;
+  }
+  h1{
+    font-family:var(--serif);font-size:58px;line-height:1.25;margin:0 0 18px;letter-spacing:2px;
+  }
+  h2{
+    font-family:var(--serif);font-size:38px;line-height:1.35;margin:0 0 10px;letter-spacing:1px;
+  }
+  h3{font-size:17px;margin:0 0 8px;letter-spacing:.5px}
+  p.lead{font-size:16px;line-height:1.95;color:var(--muted);max-width:760px;margin:0}
+  .small{font-size:12.5px;color:var(--muted);line-height:1.8}
+  .rule{height:1px;background:linear-gradient(90deg,var(--accent),transparent);margin:26px 0 30px;width:180px}
+
+  /* 封面 */
+  .cover{justify-content:center}
+  .cover .badge-line{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+  .pill{border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 14px;font-size:12px;letter-spacing:1px}
+  .cover-visual{
+    position:absolute;right:6%;top:50%;transform:translateY(-50%);
+    width:420px;height:420px;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%,rgba(240,114,74,.35),rgba(240,114,74,.04) 65%);
+    display:grid;place-items:center;font-size:150px;
+    filter:drop-shadow(0 30px 60px rgba(240,114,74,.18));
+  }
+  .cover-meta{margin-top:56px;display:flex;gap:46px;font-size:13px;color:var(--muted)}
+  .cover-meta b{display:block;color:var(--text);font-size:15px;margin-bottom:4px;font-weight:500}
+
+  /* 通用布局 */
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{
+    background:linear-gradient(160deg,var(--card),var(--bg2));
+    border:1px solid var(--line);border-radius:16px;padding:20px 22px;
+  }
+  .card .idx{font-family:var(--serif);font-size:13px;color:var(--accent);letter-spacing:2px;margin-bottom:8px}
+  .card p{margin:0;font-size:13px;color:var(--muted);line-height:1.8}
+  .stat{display:flex;flex-direction:column;gap:2px}
+  .stat .n{font-family:var(--serif);font-size:44px;line-height:1;color:var(--accent)}
+  .stat .l{font-size:12px;color:var(--muted);letter-spacing:1px}
+
+  /* 架构图 */
+  .arch{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:stretch;gap:0;margin-top:8px}
+  .arch .col{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:20px}
+  .arch .col h4{margin:0 0 14px;font-size:14px;color:var(--accent);letter-spacing:2px;font-weight:500}
+  .arch .item{border-bottom:1px dashed var(--line);padding:8px 0;font-size:12.5px;color:var(--muted)}
+  .arch .item:last-child{border-bottom:0}
+  .arch .arrow{display:grid;place-items:center;color:#5c4a3e;font-size:20px}
+
+  /* 流程 */
+  .flow{display:flex;align-items:center;gap:0;margin-top:6px;flex-wrap:wrap}
+  .flow .step{
+    flex:1;min-width:150px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);
+  }
+  .flow .step b{display:block;font-size:14px;margin-bottom:5px}
+  .flow .step span{font-size:12px;color:var(--muted);line-height:1.7}
+  .flow .gap{width:34px;text-align:center;color:var(--accent);font-size:18px}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--accent);font-weight:500;font-size:11.5px;letter-spacing:1.5px}
+  td{color:var(--muted)}
+  td b{color:var(--text);font-weight:500}
+  code{font-family:var(--mono);font-size:12px;background:#2d221b;color:#f0b58e;padding:2px 6px;border-radius:5px}
+
+  /* 演示截图占位 */
+  .shot{
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#1b1512;
+    display:flex;flex-direction:column;
+  }
+  .shot .bar{height:26px;background:#2a201a;display:flex;align-items:center;gap:5px;padding:0 10px}
+  .shot .bar i{width:7px;height:7px;border-radius:50%;background:#5a4538;display:block}
+  .shot .body{flex:1;padding:14px;font-size:11.5px;color:#8d7c6f;line-height:1.8}
+  .shot .body b{color:#e9d9c9}
+  .mock-row{display:flex;gap:8px;margin-top:10px}
+  .mock{border:1px solid #3a2c23;border-radius:8px;padding:8px;flex:1;background:#221a15}
+  .mock .t{height:6px;background:#4a372b;border-radius:3px;margin-bottom:6px;width:80%}
+  .mock .l{height:4px;background:#33271f;border-radius:2px;width:60%}
+
+  .big-quote{
+    font-family:var(--serif);font-size:26px;line-height:1.8;color:#e8d9ca;max-width:900px;
+    border-left:2px solid var(--accent);padding-left:24px;margin-top:10px;
+  }
+  .two{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+
+  .footer-mark{position:absolute;right:84px;bottom:36px;font-size:11px;color:#5d4c40;letter-spacing:2px}
+
+  @media (max-width:1100px){
+    .slide{padding:46px 34px 60px}
+    h1{font-size:40px}
+    h2{font-size:28px}
+    .cover-visual{display:none}
+    .g4{grid-template-columns:1fr 1fr}
+    .g3{grid-template-columns:1fr}
+    .arch{grid-template-columns:1fr}
+    .arch .arrow{transform:rotate(90deg);height:30px}
+    .two{grid-template-columns:1fr}
+  }
+
+  @media print{
+    @page{size:A4 landscape;margin:0}
+    body{background:#17120f;font-size:12.5px}
+    .progress,.pager,.hint{display:none}
+    .slide{height:209mm;min-height:209mm;max-height:209mm;page-break-after:always;break-after:page;padding:15mm 16mm;justify-content:center}
+    h1{font-size:38px;margin-bottom:10px}
+    h2{font-size:26px;margin-bottom:6px}
+    h3{font-size:14px}
+    .rule{margin:14px 0 18px}
+    p.lead{font-size:14px;line-height:1.8}
+    .card{padding:13px 15px;border-radius:12px}
+    .card p{font-size:11.5px;line-height:1.7}
+    .card .stat .n{font-size:30px}
+    .grid{gap:10px}
+    table{font-size:11.5px}
+    th,td{padding:6px 8px}
+    .big-quote{font-size:20px}
+    pre{font-size:10.5px !important;line-height:1.7 !important}
+    .cover-visual{display:none}
+    .cover-meta{margin-top:26px}
+    .footer-mark{bottom:10mm;right:16mm}
+    .shot .body{font-size:10.5px;padding:10px}
+    .flow .step{padding:11px 12px}
+    .flow .step b{font-size:12.5px}
+    .flow .step span{font-size:10.5px}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="hint">← → 翻页　F 全屏</div>
+<div class="pager"><b id="cur">01</b> / 14</div>
+
+<!-- 01 封面 -->
+<section class="slide cover">
+  <div class="eyebrow">Web 前端课程项目 · 项目 8</div>
+  <h1>灶台边<br>美食菜谱分享社区</h1>
+  <p class="lead">一个可以注册、发布菜谱、评论互动、生成采购清单的社区。<br>原生 HTML5 / CSS3 / JavaScript + Node.js + SQLite。</p>
+  <div class="badge-line">
+    <span class="pill">16 项功能</span>
+    <span class="pill">8 张数据表</span>
+    <span class="pill">49 项接口自测</span>
+    <span class="pill">0 第三方依赖</span>
+  </div>
+  <div class="cover-meta">
+    <div><b>姓名</b>佟誌严</div>
+    <div><b>专业</b>网络工程</div>
+    <div><b>日期</b>2026 年 11 月</div>
+  </div>
+  <div class="cover-visual">🍳</div>
+  <div class="footer-mark">HOME KITCHEN</div>
+</section>
+
+<!-- 02 背景 -->
+<section class="slide">
+  <div class="eyebrow">Background</div>
+  <h2>为什么做菜谱社区</h2>
+  <div class="rule"></div>
+  <div class="two">
+    <div>
+      <p class="lead">做菜这件事，经验散落在聊天记录、短视频收藏和脑子里。下次再做同一道菜，火候、时间、用料比例全忘了。</p>
+      <p class="lead" style="margin-top:18px">这个项目想把「一道菜」拆成可复用的结构：食材表、步骤、用时、份量、别人的评价。让一次成功的尝试可以重复。</p>
+      <div class="big-quote" style="margin-top:34px">记录，是为了下一次做得更好。</div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><div class="stat"><span class="n">12</span><span class="l">示例菜谱</span></div><p style="margin-top:10px">覆盖家常菜、川菜、甜品、轻食等 8 个分类</p></div>
+      <div class="card"><div class="stat"><span class="n">6</span><span class="l">演示账号</span></div><p style="margin-top:10px">含 1 个管理员，可完整演示审核流</p></div>
+      <div class="card"><div class="stat"><span class="n">8</span><span class="l">数据表</span></div><p style="margin-top:10px">外键约束 + 联合主键保证一致性</p></div>
+      <div class="card"><div class="stat"><span class="n">0</span><span class="l">第三方包</span></div><p style="margin-top:10px">离线电脑也能一键启动</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 功能总览 -->
+<section class="slide">
+  <div class="eyebrow">Features · 16 项</div>
+  <h2>功能地图</h2>
+  <div class="rule"></div>
+  <div class="grid g4">
+    <div class="card"><div class="idx">01 · 账号</div><h3>注册登录</h3><p>scrypt 密码、会话 token、个人主页、资料与头像</p></div>
+    <div class="card"><div class="idx">02 · 内容</div><h3>菜谱发布</h3><p>步骤图、食材表动态增删行、图片上传</p></div>
+    <div class="card"><div class="idx">03 · 浏览</div><h3>列表与检索</h3><p>分类、搜索、排序、分页、无限滚动</p></div>
+    <div class="card"><div class="idx">04 · 详情</div><h3>步骤轮播</h3><p>缩略图导航、键盘切换、相关推荐</p></div>
+    <div class="card"><div class="idx">05 · 互动</div><h3>评论回复</h3><p>两级评论树、发表编辑删除、权限校验</p></div>
+    <div class="card"><div class="idx">06 · 关系</div><h3>关注粉丝</h3><p>关注按钮、粉丝与关注列表、实时计数</p></div>
+    <div class="card"><div class="idx">07 · 工具</div><h3>采购清单</h3><p>勾选食材、按菜谱分组、复制与打印</p></div>
+    <div class="card"><div class="idx">08 · 评价</div><h3>评分排行</h3><p>五星评分、评分 / 点赞 / 收藏三榜</p></div>
+    <div class="card"><div class="idx">09 · 个人</div><h3>我的收藏</h3><p>发布与收藏两个 Tab，审核状态可见</p></div>
+    <div class="card"><div class="idx">10 · 性能</div><h3>图片懒加载</h3><p>IntersectionObserver + data-src</p></div>
+    <div class="card"><div class="idx">11 · BOM</div><h3>搜索历史</h3><p>localStorage 保存最近 8 条，可清空</p></div>
+    <div class="card"><div class="idx">12 · 运营</div><h3>轮播推荐</h3><p>自动播放、箭头、指示点、悬停暂停</p></div>
+    <div class="card"><div class="idx">13 · 体验</div><h3>深色模式</h3><p>CSS 变量、localStorage 记忆、跟随系统</p></div>
+    <div class="card"><div class="idx">14 · 加载</div><h3>无限滚动</h3><p>底部哨兵触发，加载锁防请求风暴</p></div>
+    <div class="card"><div class="idx">15 · 管理</div><h3>内容审核</h3><p>待审 / 通过 / 驳回、填写驳回原因</p></div>
+    <div class="card"><div class="idx">16 · 基础</div><h3>完整 CRUD</h3><p>菜谱、评论、收藏、点赞、评分、关注</p></div>
+  </div>
+</section>
+
+<!-- 04 技术架构 -->
+<section class="slide">
+  <div class="eyebrow">Architecture</div>
+  <h2>技术架构</h2>
+  <div class="rule"></div>
+  <div class="arch">
+    <div class="col">
+      <h4>浏览器 · 原生前端</h4>
+      <div class="item">10 个 HTML 页面，语义化结构</div>
+      <div class="item">CSS 变量主题、Grid / Flex 布局</div>
+      <div class="item">DOM 事件委托、动态渲染</div>
+      <div class="item">IntersectionObserver 懒加载 / 无限滚动</div>
+      <div class="item">localStorage：token、主题、历史、清单</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="col">
+      <h4>Node.js · 服务层</h4>
+      <div class="item">原生 http 模块，自实现路由表</div>
+      <div class="item">JSON 请求解析 + 20MB 限制</div>
+      <div class="item">Bearer token 鉴权 / 管理员校验</div>
+      <div class="item">静态文件服务 + 路径穿越防护</div>
+      <div class="item">base64 图片落盘，随机文件名</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="col">
+      <h4>SQLite · 数据层</h4>
+      <div class="item">node:sqlite 同步 API，零安装</div>
+      <div class="item">8 张表，外键 + 联合主键</div>
+      <div class="item">预编译语句，防 SQL 注入</div>
+      <div class="item">JSON 字段存食材与步骤</div>
+      <div class="item">索引：状态、作者、评论</div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:26px">
+    <div class="card"><h3>为什么不用框架</h3><p>课程要求原生 DOM 与 BOM。手写路由与渲染让每个环节可解释，也避免构建工具带来的环境问题。</p></div>
+    <div class="card"><h3>为什么不用 Express</h3><p>断网电脑无法 npm install。用内置 http 实现同样的 REST 语义，启动只需要一个 node 命令。</p></div>
+    <div class="card"><h3>为什么选 SQLite</h3><p>单文件、无需服务、支持事务与外键，适合课设规模，也能直接看到数据文件。</p></div>
+  </div>
+</section>
+
+<!-- 05 数据库 -->
+<section class="slide">
+  <div class="eyebrow">Database</div>
+  <h2>数据模型</h2>
+  <div class="rule"></div>
+  <div class="two" style="grid-template-columns:1fr 1fr;gap:30px;align-items:start">
+    <table>
+      <tr><th>表</th><th>关键字段</th><th>关系</th></tr>
+      <tr><td><b>users</b></td><td>username, password_hash, role</td><td>1 对多 recipes</td></tr>
+      <tr><td><b>sessions</b></td><td>token, user_id</td><td>登录态</td></tr>
+      <tr><td><b>recipes</b></td><td>ingredients(JSON), steps(JSON), status</td><td>属于作者</td></tr>
+      <tr><td><b>likes</b></td><td>user_id + recipe_id</td><td>联合主键</td></tr>
+      <tr><td><b>favorites</b></td><td>user_id + recipe_id</td><td>联合主键</td></tr>
+      <tr><td><b>ratings</b></td><td>score 1-5</td><td>UPSERT 更新</td></tr>
+      <tr><td><b>comments</b></td><td>parent_id 自关联</td><td>两级评论树</td></tr>
+      <tr><td><b>follows</b></td><td>follower + following</td><td>多对多</td></tr>
+    </table>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>状态机</h3>
+        <p style="font-family:var(--mono);color:#e6b18d;font-size:12.5px;line-height:2.1">
+          pending → approved<br>
+          pending → rejected<br>
+          approved → pending（作者编辑后）
+        </p>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>为什么食材与步骤用 JSON</h3>
+        <p>它们永远跟着菜谱整体读写，不需要单独检索。存 JSON 避免三张表联查，搜索时对文本 LIKE 就能命中食材名。</p>
+      </div>
+      <div class="card">
+        <h3>一致性</h3>
+        <p>外键 ON DELETE CASCADE：删菜谱连带删点赞、收藏、评论；删父评论连带删回复。测试中专门验证过。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 核心流程 -->
+<section class="slide">
+  <div class="eyebrow">Core Flow</div>
+  <h2>从发布到展示</h2>
+  <div class="rule"></div>
+  <div class="flow">
+    <div class="step"><b>① 填写</b><span>动态增删食材行与步骤，逐步上传图片，前端先做必填校验</span></div>
+    <div class="gap">→</div>
+    <div class="step"><b>② 提交</b><span>普通用户 status=pending，管理员直接 approved</span></div>
+    <div class="gap">→</div>
+    <div class="step"><b>③ 审核</b><span>后台按状态筛选，通过或填写驳回原因</span></div>
+    <div class="gap">→</div>
+    <div class="step"><b>④ 展示</b><span>列表只查 approved，详情对非作者隐藏未过审内容</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:30px">
+    <div class="card"><div class="idx">权限</div><h3>三层校验</h3><p>前端跳转提示、接口 401/403、详情接口按角色过滤，避免只靠前端隐藏。</p></div>
+    <div class="card"><div class="idx">数据</div><h3>编辑回到待审</h3><p>已发布的菜谱被作者修改后重新进入队列，防止先过审再改内容。</p></div>
+    <div class="card"><div class="idx">体验</div><h3>状态可见</h3><p>作者在详情页和个人主页能看到「审核中 / 已驳回」与具体原因。</p></div>
+  </div>
+</section>
+
+<!-- 07 演示 首页 -->
+<section class="slide">
+  <div class="eyebrow">Demo 01</div>
+  <h2>首页与检索</h2>
+  <div class="rule"></div>
+  <div class="two">
+    <div class="shot">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="body">
+        <b>灶台边 · 今日上新</b><br>
+        <div style="height:74px;border-radius:8px;background:linear-gradient(120deg,#7a3a22,#3a231b);margin:10px 0;display:grid;place-items:center;font-size:26px">🍅</div>
+        <div class="mock-row">
+          <div class="mock"><div style="height:40px;background:#4a3020;border-radius:6px;margin-bottom:6px"></div><div class="t"></div><div class="l"></div></div>
+          <div class="mock"><div style="height:40px;background:#3f3a1e;border-radius:6px;margin-bottom:6px"></div><div class="t"></div><div class="l"></div></div>
+          <div class="mock"><div style="height:40px;background:#2e3f24;border-radius:6px;margin-bottom:6px"></div><div class="t"></div><div class="l"></div></div>
+          <div class="mock"><div style="height:40px;background:#3a2436;border-radius:6px;margin-bottom:6px"></div><div class="t"></div><div class="l"></div></div>
+        </div>
+        <div style="margin-top:10px;color:#6f5f53">最近搜索：番茄　可乐鸡翅　甜品</div>
+      </div>
+    </div>
+    <div>
+      <h3 style="color:var(--accent);font-size:13px;letter-spacing:3px">功能点</h3>
+      <p class="lead" style="font-size:14.5px">
+        轮播位自动播放，鼠标悬停暂停；<br>
+        分类 chip 与侧边标签云联动；<br>
+        搜索历史来自 localStorage，点一下就能复搜；<br>
+        滚动到底自动加载下一页，底部同时保留按钮作为兜底。
+      </p>
+      <div class="grid g2" style="margin-top:22px">
+        <div class="card"><div class="stat"><span class="n">5.2s</span><span class="l">轮播间隔</span></div></div>
+        <div class="card"><div class="stat"><span class="n">240px</span><span class="l">懒加载预取距离</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 演示 详情 -->
+<section class="slide">
+  <div class="eyebrow">Demo 02</div>
+  <h2>详情页与互动</h2>
+  <div class="rule"></div>
+  <div class="two">
+    <div>
+      <h3 style="color:var(--accent);font-size:13px;letter-spacing:3px">页面结构</h3>
+      <p class="lead" style="font-size:14.5px">
+        左侧步骤轮播，缩略图与键盘方向键都能切换；<br>
+        右侧食材清单可勾选，只把需要的带走；<br>
+        点赞与收藏即时更新计数，未登录会跳转登录并回跳；<br>
+        评分支持 1 到 5 星，重复评分覆盖而不是累加。
+      </p>
+      <div class="card" style="margin-top:22px">
+        <h3>评论树</h3>
+        <p>一次查询取出全部评论，前端用 Map 组装父子关系。回复挂到根评论下，删除父评论时数据库级联删除回复。</p>
+      </div>
+    </div>
+    <div class="shot">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="body">
+        <b>番茄炒蛋：把家常菜炒出饭店味</b><br>
+        <div class="mock-row">
+          <div style="flex:1;height:64px;background:linear-gradient(120deg,#8a3f22,#4a2416);border-radius:8px;display:grid;place-items:center;font-size:22px">🍳</div>
+          <div style="flex:1"><div style="height:8px;background:#4a372b;border-radius:4px;margin-bottom:6px"></div><div style="height:5px;background:#33271f;border-radius:3px;width:80%;margin-bottom:10px"></div><div style="height:5px;background:#33271f;border-radius:3px;width:60%"></div></div>
+        </div>
+        <div style="margin-top:10px">★ 4.8　♥ 1.2k　🔖 320　👁 1.8k</div>
+        <div style="margin-top:8px;border-top:1px dashed #3a2c23;padding-top:8px">
+          🐟 小鱼干爱做饭：这个方子靠谱，糖要早放。<br>
+          <span style="color:#6f5f53;padding-left:16px">↳ 👨‍🍳 陈大厨：对，出沙更明显。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 演示 发布与后台 -->
+<section class="slide">
+  <div class="eyebrow">Demo 03</div>
+  <h2>发布表单与审核后台</h2>
+  <div class="rule"></div>
+  <div class="two" style="grid-template-columns:1fr 1fr">
+    <div class="card" style="padding:24px">
+      <h3>动态食材表</h3>
+      <p>每行两个输入框，删除后自动重排序号，至少保留一行。</p>
+      <div style="margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden">
+        <div style="display:grid;grid-template-columns:34px 1fr 1fr 30px;gap:8px;padding:7px 10px;background:#2b211b;font-size:11px;color:var(--muted)"><span>#</span><span>食材</span><span>用量</span><span></span></div>
+        <div style="display:grid;grid-template-columns:34px 1fr 1fr 30px;gap:8px;padding:9px 10px;border-top:1px solid var(--line);font-size:12px"><span>1</span><span>番茄</span><span>2 个</span><span style="color:#8d6f5f">✕</span></div>
+        <div style="display:grid;grid-template-columns:34px 1fr 1fr 30px;gap:8px;padding:9px 10px;border-top:1px solid var(--line);font-size:12px"><span>2</span><span>鸡蛋</span><span>3 个</span><span style="color:#8d6f5f">✕</span></div>
+      </div>
+      <h3 style="margin-top:22px">步骤编辑器</h3>
+      <p>步骤块可增删，每块独立上传图片，序号实时更新。</p>
+    </div>
+    <div class="shot">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="body">
+        <b>内容审核</b><br>
+        <div style="display:flex;gap:10px;margin:10px 0">
+          <div style="flex:1;border:1px solid #3a2c23;border-radius:8px;padding:8px;background:#221a15"><div style="color:#f0724a;font-size:18px">2</div><div style="font-size:10px">待审核</div></div>
+          <div style="flex:1;border:1px solid #3a2c23;border-radius:8px;padding:8px;background:#221a15"><div style="color:#8dbf95;font-size:18px">12</div><div style="font-size:10px">已通过</div></div>
+          <div style="flex:1;border:1px solid #3a2c23;border-radius:8px;padding:8px;background:#221a15"><div style="color:#e0ab52;font-size:18px">0</div><div style="font-size:10px">已驳回</div></div>
+        </div>
+        <div style="border-top:1px dashed #3a2c23;padding-top:8px">
+          深夜食堂同款黄油拌饭　<span style="color:#e0ab52">待审核</span><br>
+          <span style="font-size:10px">小鱼干爱做饭 · 刚刚</span>
+        </div>
+        <div style="margin-top:10px;text-align:right"><span style="border:1px solid #3a2c23;border-radius:6px;padding:3px 8px">查看</span> <span style="border:1px solid #3a2c23;border-radius:6px;padding:3px 8px;color:#8dbf95">通过</span> <span style="border:1px solid #3a2c23;border-radius:6px;padding:3px 8px;color:#e0ab52">驳回</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 难点 1 -->
+<section class="slide">
+  <div class="eyebrow">Technical Challenge 01</div>
+  <h2>懒加载与无限滚动</h2>
+  <div class="rule"></div>
+  <div class="two">
+    <div>
+      <p class="lead">早期用 scroll 事件加节流，滚动时主线程仍在做大量布局计算。改用 IntersectionObserver 后，浏览器在合成线程判断可见性，回调只在跨越阈值时触发。</p>
+      <div class="card" style="margin-top:20px">
+        <h3>两个容易忽略的细节</h3>
+        <p>1. 首屏哨兵可能在视口内，必须用 loading 锁与 hasMore 判断，否则会连续请求。2. 图片加载失败要有兜底图，否则卡片会塌陷。</p>
+      </div>
+    </div>
+    <div class="card" style="padding:22px">
+<pre style="margin:0;font-family:var(--mono);font-size:12px;line-height:1.9;color:#d9c3b0;white-space:pre-wrap"><span style="color:#8d6f5f">// 图片进入视口前 240px 再加载</span>
+const io = new IntersectionObserver((entries) =&gt; {
+  entries.forEach((e) =&gt; {
+    if (!e.isIntersecting) return;
+    const img = e.target;
+    img.src = img.dataset.src;
+    img.onload = () =&gt; img.classList.add('loaded');
+    io.unobserve(img);
+  });
+}, { rootMargin: '240px 0px' });
+
+<span style="color:#8d6f5f">// 底部哨兵触发下一页</span>
+const sentinel = new IntersectionObserver(() =&gt; {
+  if (state.hasMore &amp;&amp; !state.loading) load(nextPage);
+}, { rootMargin: '300px' });</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 11 难点 2 -->
+<section class="slide">
+  <div class="eyebrow">Technical Challenge 02</div>
+  <h2>评论树与状态一致性</h2>
+  <div class="rule"></div>
+  <div class="grid g3">
+    <div class="card"><div class="idx">查询</div><h3>一次取全量</h3><p>不做递归查询，一条 SQL 拿到该菜谱所有评论，前端用 Map 组装，减少数据库往返。</p></div>
+    <div class="card"><div class="idx">组装</div><h3>Map 建索引</h3><p>遍历两遍：先建 id 到节点的映射，再把有 parent_id 的节点推进父节点 replies。</p></div>
+    <div class="card"><div class="idx">删除</div><h3>级联清理</h3><p>外键 ON DELETE CASCADE 保证删除父评论时回复一起消失，前端重新拉取即可。</p></div>
+  </div>
+  <div class="card" style="margin-top:22px;padding:22px">
+<pre style="margin:0;font-family:var(--mono);font-size:12px;line-height:1.9;color:#d9c3b0;white-space:pre-wrap">const map = new Map(list.map(c =&gt; [c.id, { ...c, replies: [] }]));
+const roots = [];
+for (const c of map.values()) {
+  if (c.parent_id &amp;&amp; map.has(c.parent_id)) map.get(c.parent_id).replies.push(c);
+  else roots.push(c);
+}</pre>
+  </div>
+  <div class="big-quote" style="font-size:19px;margin-top:22px">数据结构对了，渲染只是把树拍平成 HTML。</div>
+</section>
+
+<!-- 12 工程与测试 -->
+<section class="slide">
+  <div class="eyebrow">Engineering</div>
+  <h2>工程规范与自测</h2>
+  <div class="rule"></div>
+  <div class="two">
+    <div>
+      <p class="lead">项目包含一份可直接运行的接口自测脚本，覆盖认证、分页、搜索、点赞收藏、评分、评论 CRUD、关注、发布审核、上传、排行榜与静态页面。</p>
+      <div class="grid g2" style="margin-top:24px">
+        <div class="card"><div class="stat"><span class="n">49</span><span class="l">断言全部通过</span></div></div>
+        <div class="card"><div class="stat"><span class="n">16</span><span class="l">功能点覆盖</span></div></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>安全清单</h3>
+        <p>scrypt 加盐哈希 · 参数化 SQL · 输出转义 · 上传类型与大小限制 · 静态目录防穿越 · 接口角色校验</p>
+      </div>
+    </div>
+    <div class="card" style="padding:22px">
+      <h3 style="margin-bottom:14px">分支与提交</h3>
+      <table>
+        <tr><th>分支</th><th>用途</th></tr>
+        <tr><td><code>main</code></td><td>可演示稳定版</td></tr>
+        <tr><td><code>dev</code></td><td>日常集成</td></tr>
+        <tr><td><code>feature/*</code></td><td>单个功能</td></tr>
+        <tr><td><code>fix/*</code></td><td>缺陷修复</td></tr>
+      </table>
+      <p class="small" style="margin-top:14px">提交信息遵循 <code>feat:</code> <code>fix:</code> <code>style:</code> <code>docs:</code> 前缀，一个提交只做一件事。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13 困难与取舍 -->
+<section class="slide">
+  <div class="eyebrow">Trade-offs</div>
+  <h2>做过的取舍</h2>
+  <div class="rule"></div>
+  <div class="grid g2">
+    <div class="card"><div class="idx">01</div><h3>不做 SPA</h3><p>多页结构刷新会丢状态，但每个页面职责清晰，答辩时更好讲。登录态存 localStorage，跨页面不丢。</p></div>
+    <div class="card"><div class="idx">02</div><h3>图片存本地而不是对象存储</h3><p>课设环境没有云账号。base64 上传后落盘，返回相对 URL，接口层保持可替换。</p></div>
+    <div class="card"><div class="idx">03</div><h3>评论只做两级</h3><p>无限嵌套在移动端很难读。回复统一挂到根评论，既保留对话感，也不会让缩进失控。</p></div>
+    <div class="card"><div class="idx">04</div><h3>排行榜实时聚合</h3><p>数据量小的时候足够快。如果上量，应改为定时任务写入统计表，避免每次列表都跑子查询。</p></div>
+  </div>
+  <div class="big-quote" style="margin-top:26px">先把能跑的做对，再讨论能不能更快。</div>
+</section>
+
+<!-- 14 结尾 -->
+<section class="slide cover">
+  <div class="eyebrow">Thank You</div>
+  <h1 style="font-size:48px">一口锅<br>一日三餐</h1>
+  <p class="lead">项目地址与演示账号见 README。感谢聆听，欢迎提问。</p>
+  <div class="badge-line" style="margin-top:36px">
+    <span class="pill">http://localhost:3000</span>
+    <span class="pill">admin / admin123</span>
+    <span class="pill">xiaoyu / 123456</span>
+  </div>
+  <div class="cover-visual" style="font-size:110px">🍲</div>
+  <div class="footer-mark">HOME KITCHEN · 2026</div>
+</section>
+
+<script>
+(function () {
+  const slides = [...document.querySelectorAll('.slide')];
+  const progress = document.getElementById('progress');
+  const cur = document.getElementById('cur');
+  let index = 0;
+
+  function go(i) {
+    index = Math.max(0, Math.min(slides.length - 1, i));
+    slides[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    update();
+  }
+
+  function update() {
+    const total = slides.length;
+    cur.textContent = String(index + 1).padStart(2, '0');
+    progress.style.width = ((index + 1) / total) * 100 + '%';
+  }
+
+  function currentIndex() {
+    const mid = window.scrollY + window.innerHeight / 2;
+    let best = 0;
+    slides.forEach((s, i) => {
+      if (s.offsetTop <= mid) best = i;
+    });
+    return best;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) {
+      e.preventDefault();
+      go(currentIndex() + 1);
+    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) {
+      e.preventDefault();
+      go(currentIndex() - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      go(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      go(slides.length - 1);
+    } else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  window.addEventListener('scroll', () => {
+    index = currentIndex();
+    update();
+  }, { passive: true });
+
+  update();
+})();
+</script>
+</body>
+</html>

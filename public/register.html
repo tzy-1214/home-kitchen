@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注册 · 灶台边</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body data-page="register" data-nav="">
+  <div id="topbar-slot"></div>
+
+  <div class="auth-page">
+    <div class="auth-visual">
+      <div class="big">今天起<br>做一个会做饭的人</div>
+      <p>注册后可以发布自己的拿手菜、生成采购清单、关注喜欢的作者。菜谱会经过审核再公开展示。</p>
+      <div class="quote">灶台边 · HOME KITCHEN　｜　认真吃饭，认真生活</div>
+    </div>
+    <div class="auth-panel">
+      <div class="auth-box">
+        <h1>加入社区</h1>
+        <p class="sub">只需一个用户名和密码</p>
+
+        <form id="authForm">
+          <div class="field">
+            <label for="username">用户名 <span class="hint">3-20 位字母、数字或下划线</span></label>
+            <input class="input" id="username" name="username" autocomplete="username" placeholder="例如：kitchen_lin" required>
+          </div>
+          <div class="field">
+            <label for="nickname">昵称 <span class="hint">别人看到的名字，可不填</span></label>
+            <input class="input" id="nickname" name="nickname" maxlength="30" placeholder="例如：林小厨">
+          </div>
+          <div class="field">
+            <label for="password">密码 <span class="hint">至少 6 位</span></label>
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" placeholder="设置密码" required>
+          </div>
+          <div class="field">
+            <label for="confirm">确认密码</label>
+            <input class="input" id="confirm" type="password" autocomplete="new-password" placeholder="再输一次" required>
+          </div>
+          <div id="formMsg" class="tiny" style="color:var(--accent);min-height:20px"></div>
+          <button class="btn btn-primary btn-block" type="submit" id="submitBtn">注册并登录</button>
+        </form>
+
+        <div class="auth-switch">已经有账号了？<a href="/login.html">直接登录</a></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-slot"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

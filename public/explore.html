@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>菜谱大全 · 灶台边</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="explore">
+  <div id="topbar-slot"></div>
+
+  <main class="wrap" style="padding-bottom:70px">
+    <div class="page-head">
+      <h1>菜谱大全</h1>
+      <p>按分类筛选，或者直接搜食材。共 <b id="totalNum">—</b> 道菜谱。</p>
+    </div>
+
+    <div class="card" style="padding:18px 20px;margin-bottom:24px">
+      <form class="row" id="filterForm" style="flex-wrap:wrap">
+        <input class="input" id="searchInput" placeholder="搜索菜名、食材或分类" style="flex:1;min-width:220px;max-width:420px">
+        <select class="select" id="sortSel" style="width:150px">
+          <option value="latest">最新发布</option>
+          <option value="hot">最多点赞</option>
+          <option value="rating">评分最高</option>
+          <option value="views">最多浏览</option>
+        </select>
+        <button class="btn btn-primary" type="submit">搜索</button>
+      </form>
+      <div class="chip-row" id="catRow" style="margin-top:14px">
+        <button class="chip active" data-cat="全部">全部</button>
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-bottom:16px">
+      <h2 class="section-title" id="resultTitle" style="font-size:21px">全部菜谱<span class="en">ALL RECIPES</span></h2>
+      <span class="tiny muted" id="pageInfo"></span>
+    </div>
+
+    <div class="recipe-grid" id="grid"></div>
+    <div id="emptyBox"></div>
+    <div class="pagination" id="pager"></div>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/explore.js"></script>
+</body>
+</html>

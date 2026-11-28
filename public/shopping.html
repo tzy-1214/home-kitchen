@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>采购清单 · 灶台边</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="shop">
+  <div id="topbar-slot"></div>
+
+  <main class="wrap-narrow shop-wrap">
+    <div class="page-head" style="padding-top:0">
+      <h1>采购清单</h1>
+      <p>从菜谱详情页把食材加进来，这里按菜谱自动汇总。数据保存在本地浏览器。</p>
+    </div>
+
+    <div class="row shop-toolbar" style="margin-bottom:18px">
+      <span class="badge badge-accent" id="progress">0 / 0 已买</span>
+      <button class="btn btn-sm" id="copyBtn">📋 复制清单</button>
+      <button class="btn btn-sm" id="printBtn">🖨 打印</button>
+      <button class="btn btn-sm btn-danger" id="clearBtn" style="margin-left:auto">清空清单</button>
+    </div>
+
+    <div id="groups"></div>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/shopping.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>灶台边 · 美食菜谱分享社区</title>
+  <meta name="description" content="记录家常菜、分享做饭心得的美食菜谱社区">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="home">
+  <div id="topbar-slot"></div>
+
+  <main class="wrap">
+    <section class="hero" id="hero">
+      <div class="hero-track" id="heroTrack"></div>
+      <button class="hero-arrow prev" id="heroPrev" aria-label="上一张">‹</button>
+      <button class="hero-arrow next" id="heroNext" aria-label="下一张">›</button>
+      <div class="hero-dots" id="heroDots"></div>
+    </section>
+
+    <div class="home-layout">
+      <div>
+        <section class="section" style="padding-top:24px">
+          <div class="chip-row" id="catRow">
+            <button class="chip active" data-cat="全部">全部</button>
+          </div>
+
+          <div class="history-panel" id="historyPanel"></div>
+
+          <div class="section-head" style="margin-top:6px">
+            <h2 class="section-title" id="listTitle">
+              今日上新
+              <span class="en" id="listSub">FRESH FROM THE KITCHEN</span>
+            </h2>
+            <select class="select" id="sortSelect" style="width:140px;height:38px;padding:0 10px">
+              <option value="latest">最新发布</option>
+              <option value="hot">最多点赞</option>
+              <option value="rating">评分最高</option>
+              <option value="views">最多浏览</option>
+            </select>
+          </div>
+
+          <div class="recipe-grid" id="recipeGrid"></div>
+          <div id="gridEmpty"></div>
+
+          <div class="load-more-zone" id="loadZone">
+            <button class="btn" id="loadMoreBtn">加载更多</button>
+            <div class="tiny muted" id="loadMeta" style="margin-top:8px"></div>
+          </div>
+          <div id="sentinel" style="height:1px"></div>
+        </section>
+      </div>
+
+      <aside class="sidebar">
+        <div class="side-card card">
+          <h3>🔥 本周热榜</h3>
+          <div class="rank-mini" id="rankMini">
+            <div class="skeleton" style="height:20px"></div>
+            <div class="skeleton" style="height:20px"></div>
+            <div class="skeleton" style="height:20px"></div>
+          </div>
+          <a href="/ranking.html" class="btn btn-sm btn-block" style="margin-top:16px">查看完整榜单</a>
+        </div>
+
+        <div class="side-card card">
+          <h3>🏷️ 逛逛分类</h3>
+          <div class="tag-cloud" id="tagCloud"></div>
+        </div>
+
+        <div class="side-card card" style="background:linear-gradient(150deg,#3a231b,#6b3a24);color:#fff;border:0">
+          <h3 style="color:#fff">今日一句</h3>
+          <p style="margin:0;font-size:13.5px;line-height:1.9;color:rgba(255,255,255,.78);font-family:var(--serif)">
+            “做饭这件事，急不得。<br>火候到了，味道自然就对了。”
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/index.js"></script>
+</body>
+</html>
