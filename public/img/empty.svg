@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <ellipse cx="200" cy="255" rx="120" ry="16" fill="#e9ded1" opacity="0.6"/>
+  <text x="200" y="150" font-size="110" text-anchor="middle" dominant-baseline="middle"
+    font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">🍽️</text>
+  <text x="200" y="235" font-size="18" text-anchor="middle" fill="#a99c8c"
+    font-family="system-ui, sans-serif">还没有内容</text>
+</svg>
