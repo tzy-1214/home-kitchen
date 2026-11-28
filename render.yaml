@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: home-kitchen
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: echo "no dependencies to install"
+    startCommand: node server/app.js
+    healthCheckPath: /api/categories
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
