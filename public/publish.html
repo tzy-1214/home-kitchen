@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>发布菜谱 · 灶台边</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body data-nav="publish">
+  <div id="topbar-slot"></div>
+
+  <main class="wrap-narrow">
+    <div class="page-head">
+      <h1 id="pageTitle">发布一道菜</h1>
+      <p id="pageSub">把做法写清楚，别人才能复刻出来。提交后会进入审核队列。</p>
+    </div>
+
+    <form class="card form-card" id="recipeForm" novalidate>
+      <div class="field">
+        <label>封面图 <span class="hint">建议 4:3，不传会自动使用第一张步骤图</span></label>
+        <div class="cover-uploader" id="coverBox">
+          <div id="coverPlaceholder">
+            <div style="font-size:28px;margin-bottom:6px">🖼️</div>
+            <div>点击上传封面（JPG / PNG / WebP，≤ 6MB）</div>
+          </div>
+          <img id="coverPreview" alt="封面预览" style="display:none">
+          <input type="file" id="coverInput" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="title">菜谱标题</label>
+        <input class="input" id="title" maxlength="60" placeholder="例如：番茄炒蛋，蛋嫩汁浓的三个细节">
+      </div>
+
+      <div class="field">
+        <label for="desc">一句话简介 <span class="hint">可选，写清楚这道菜的难点或特色</span></label>
+        <textarea class="textarea" id="desc" maxlength="500" placeholder="这道菜最关键的步骤是什么？"></textarea>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="category">分类</label>
+          <select class="select" id="category">
+            <option>家常菜</option>
+            <option>川菜</option>
+            <option>海鲜</option>
+            <option>甜品</option>
+            <option>轻食</option>
+            <option>汤羹</option>
+            <option>主食</option>
+            <option>西餐</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="difficulty">难度</label>
+          <select class="select" id="difficulty">
+            <option>简单</option>
+            <option>中等</option>
+            <option>困难</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="servings">份量（人）</label>
+          <input class="input" id="servings" type="number" min="1" max="50" value="2">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="minutes">预计用时（分钟）</label>
+        <input class="input" id="minutes" type="number" min="1" max="1440" value="30" style="max-width:180px">
+      </div>
+
+      <div class="field">
+        <label>食材表 <span class="hint">一行一个食材，至少填一个</span></label>
+        <div class="dyn-table">
+          <div class="dyn-head">
+            <span style="text-align:center">#</span>
+            <span>食材</span>
+            <span>用量</span>
+            <span></span>
+          </div>
+          <div id="ingBody"></div>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" id="addIng" style="margin-top:10px">＋ 添加食材</button>
+      </div>
+
+      <div class="field">
+        <label>步骤 <span class="hint">每步可以配一张图，支持动态增删</span></label>
+        <div class="step-editor" id="stepList"></div>
+        <button type="button" class="btn btn-sm btn-ghost" id="addStep" style="margin-top:12px">＋ 添加步骤</button>
+      </div>
+
+      <div class="form-actions">
+        <a class="btn btn-ghost" href="/">取消</a>
+        <button class="btn btn-primary" type="submit" id="submitBtn">提交审核</button>
+      </div>
+    </form>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/publish.js"></script>
+</body>
+</html>
