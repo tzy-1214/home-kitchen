@@ -1,0 +1,18 @@
+{
+  "name": "recipe-community",
+  "version": "1.0.0",
+  "private": true,
+  "description": "美食菜谱分享社区 —— 原生 HTML5/CSS3/JavaScript + Node.js + SQLite 课程项目",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "node --watch server/app.js",
+    "gen:images": "node scripts/gen-images.js",
+    "reset:db": "node scripts/reset-db.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "keywords": ["html5", "css3", "javascript", "nodejs", "sqlite", "dom", "bom"],
+  "license": "MIT"
+}
